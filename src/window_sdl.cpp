@@ -11,40 +11,38 @@ using namespace std;
 
 void print_properties(unsigned int props)
 {
-    SDL_EnumerateProperties(
-        props,
-        [](void*, SDL_PropertiesID props, const char* name) {
-            cout << name << ": ";
+    SDL_EnumerateProperties(props, [](void*, SDL_PropertiesID props, const char* name)
+    {
+        cout << name << ": ";
 
-            auto type = SDL_GetPropertyType(props, name);
+        auto type = SDL_GetPropertyType(props, name);
 
-            if (type == SDL_PROPERTY_TYPE_POINTER)
-            {
-                cout << SDL_GetPointerProperty(props, name, nullptr);
-            }
-            else if (type == SDL_PROPERTY_TYPE_STRING)
-            {
-                cout << SDL_GetStringProperty(props, name, "");
-            }
-            else if (type == SDL_PROPERTY_TYPE_NUMBER)
-            {
-                cout << SDL_GetNumberProperty(props, name, -1);
-            }
-            else if (type == SDL_PROPERTY_TYPE_FLOAT)
-            {
-                cout << SDL_GetFloatProperty(props, name, numeric_limits<float>::quiet_NaN());
-            }
-            else if (type == SDL_PROPERTY_TYPE_BOOLEAN)
-            {
-                cout << SDL_GetBooleanProperty(props, name, false);
-            }
-            else
-            {
-                cout << "BAD TYPE";
-            }
-            cout << endl;
-        },
-        nullptr);
+        if (type == SDL_PROPERTY_TYPE_POINTER)
+        {
+            cout << SDL_GetPointerProperty(props, name, nullptr);
+        }
+        else if (type == SDL_PROPERTY_TYPE_STRING)
+        {
+            cout << SDL_GetStringProperty(props, name, "");
+        }
+        else if (type == SDL_PROPERTY_TYPE_NUMBER)
+        {
+            cout << SDL_GetNumberProperty(props, name, -1);
+        }
+        else if (type == SDL_PROPERTY_TYPE_FLOAT)
+        {
+            cout << SDL_GetFloatProperty(props, name, numeric_limits<float>::quiet_NaN());
+        }
+        else if (type == SDL_PROPERTY_TYPE_BOOLEAN)
+        {
+            cout << SDL_GetBooleanProperty(props, name, false);
+        }
+        else
+        {
+            cout << "BAD TYPE";
+        }
+        cout << endl;
+    }, nullptr);
 }
 
 std::array<unsigned int, 2> sdl_window::get_size() const
@@ -147,9 +145,15 @@ sdl_window::create(const char* name, Eigen::Vector<Tuint, 2> size, uint32_t flag
 sdl_window::sdl_window(const char* name, Vector<Tuint, 2> size, uint32_t flags, const char* renderer_name)
 {
     static std::once_flag once;
-    call_once(once, []() { call_sdl(SDL_Init(SDL_INIT_VIDEO)); });
+    call_once(once, []()
+    {
+        call_sdl(SDL_Init(SDL_INIT_VIDEO));
+    });
 
-    std::atexit([]() { SDL_Quit(); });
+    std::atexit([]()
+    {
+        SDL_Quit();
+    });
 
     window = SDL_CreateWindow(name,    // window title
                               size[0], // width, in pixels

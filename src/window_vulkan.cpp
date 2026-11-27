@@ -77,16 +77,8 @@ tryagain:
                                   .layerCount = 1 },
         };
 
-        vkCmdPipelineBarrier(cb.first,
-                             VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-                             VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                             0,
-                             0,
-                             nullptr,
-                             0,
-                             nullptr,
-                             1,
-                             &barrier);
+        vkCmdPipelineBarrier(cb.first, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0,
+                             nullptr, 0, nullptr, 1, &barrier);
     }
 
     func(images[imageIndex]);
@@ -109,16 +101,8 @@ tryagain:
                                   .layerCount = 1 },
         };
 
-        vkCmdPipelineBarrier(cb.first,
-                             VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-                             VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-                             0,
-                             0,
-                             nullptr,
-                             0,
-                             nullptr,
-                             1,
-                             &barrier);
+        vkCmdPipelineBarrier(cb.first, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0,
+                             nullptr, 0, nullptr, 1, &barrier);
     }
 
     call_vulkan(vkEndCommandBuffer(cb.first));
@@ -210,10 +194,8 @@ void sdl_window_vulkan::create_swapchain()
         for (unsigned int k = 0; k < count; ++k)
         {
             this->images.push_back(image_buffer<2, Eigen::Vector<uint8_t, 4>, true>::create_from_vulkan(
-                device,
-                images[k],
-                { surfaceCapabilities.currentExtent.width, surfaceCapabilities.currentExtent.height },
-                format.format));
+                device, images[k],
+                { surfaceCapabilities.currentExtent.width, surfaceCapabilities.currentExtent.height }, format.format));
 
             {
                 VkCommandBufferAllocateInfo info;
@@ -382,8 +364,8 @@ sdl_window_vulkan::sdl_window_vulkan(const char* name, Eigen::Vector<Tuint, 2> s
 
         VkBool32 supported;
 
-        call_vulkan(vkGetPhysicalDeviceSurfaceSupportKHR(
-            get_vulkan_physical_device(device), queueFamilyIndex, surface, &supported));
+        call_vulkan(vkGetPhysicalDeviceSurfaceSupportKHR(get_vulkan_physical_device(device), queueFamilyIndex, surface,
+                                                         &supported));
 
         cout << "have device: " << device.name() << ". supported=" << supported;
 
@@ -421,13 +403,10 @@ sdl_window_vulkan::sdl_window_vulkan(const char* name, Eigen::Vector<Tuint, 2> s
             {
                 auto& format = formats[k];
                 VkImageFormatProperties imageFormatProperties;
-                VkResult result = vkGetPhysicalDeviceImageFormatProperties(get_vulkan_physical_device(device),
-                                                                           format.format,
-                                                                           VK_IMAGE_TYPE_2D,
-                                                                           VK_IMAGE_TILING_OPTIMAL,
-                                                                           image_usage, // VK_IMAGE_USAGE_STORAGE_BIT,
-                                                                           0,
-                                                                           &imageFormatProperties);
+                VkResult result = vkGetPhysicalDeviceImageFormatProperties(
+                    get_vulkan_physical_device(device), format.format, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL,
+                    image_usage, // VK_IMAGE_USAGE_STORAGE_BIT,
+                    0, &imageFormatProperties);
 
                 if (result == VK_ERROR_FORMAT_NOT_SUPPORTED)
                 {

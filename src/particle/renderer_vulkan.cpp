@@ -43,14 +43,9 @@ swapData::swapData(Renderer& renderer0, VkImage image)
 
     auto& extent = window.surfaceCapabilities.currentExtent;
     {
-        renderer.createImage(extent.width,
-                             extent.height,
-                             renderer.depthFormat,
-                             VK_IMAGE_TILING_OPTIMAL,
-                             VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-                             VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                             depthImage,
-                             depthImageMemory);
+        renderer.createImage(extent.width, extent.height, renderer.depthFormat, VK_IMAGE_TILING_OPTIMAL,
+                             VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                             depthImage, depthImageMemory);
 
         VkImageViewCreateInfo viewInfo = {};
         viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -187,8 +182,7 @@ tryagain:
 
     // Compute camera position after rotation around y-axis
     glm::vec3 camera_pos = glm::vec3(-distance * sin(theta[0]) * cos(theta[1]) + xypos[0],
-                                     distance * sin(theta[1]) + xypos[1],
-                                     distance * cos(theta[0]) * cos(theta[1]));
+                                     distance * sin(theta[1]) + xypos[1], distance * cos(theta[0]) * cos(theta[1]));
 
     // Create view matrix: camera looking at origin with up as (0,1,0)
     glm::mat4 view = glm::lookAt(camera_pos, glm::vec3(xypos[0], xypos[1], 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
@@ -201,12 +195,8 @@ tryagain:
     glm::mat4 matrix = projection * view;
 
     uint32_t imageIndex;
-    auto err = window.vkAcquireNextImageKHR(window.vkDevice,
-                                            window.swapchain,
-                                            window.timeout,
-                                            imageAvailableSemaphore.vkSemaphore,
-                                            VK_NULL_HANDLE,
-                                            &imageIndex);
+    auto err = window.vkAcquireNextImageKHR(window.vkDevice, window.swapchain, window.timeout,
+                                            imageAvailableSemaphore.vkSemaphore, VK_NULL_HANDLE, &imageIndex);
 
     if (err == VK_ERROR_OUT_OF_DATE_KHR)
     {

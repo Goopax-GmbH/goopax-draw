@@ -35,8 +35,8 @@ void PipelineText::draw(VkExtent2D extent, VkCommandBuffer cb)
 
     window.vkUpdateDescriptorSets(window.vkDevice, 1, update_writes, 0, nullptr);
 
-    window.vkCmdBindDescriptorSets(
-        cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSet, 0, nullptr);
+    window.vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSet, 0,
+                                   nullptr);
     VkBuffer vertexBuffers[] = { get_vulkan_buffer(vertexBuffer), get_vulkan_buffer(texCoordBuffer) };
     VkDeviceSize offsets[] = { 0, 0 };
 
@@ -76,7 +76,11 @@ void PipelineText::updateText(const string& text, Vector<float, 2> tl)
                        .dest_offset = pos + Vector<float, 2>{ c.xoff, c.yoff } };
         pos[0] += c.xadvance;
     }
-    textdata.copy_from_host_async(data->data(), 0, text.size()).set_callback([data]() { delete data; });
+    textdata.copy_from_host_async(data->data(), 0, text.size())
+        .set_callback([data]()
+    {
+        delete data;
+    });
     write_text(text.size());
 
     Vector<float, 2> size = { image.width(), image.height() };
@@ -303,9 +307,7 @@ PipelineText::PipelineText(sdl_window_vulkan& window,
     }
 
     {
-        image.assign(window.device,
-                     overlaySize,
-                     BUFFER_READ_WRITE,
+        image.assign(window.device, overlaySize, BUFFER_READ_WRITE,
                      backend_create_params{ .vulkan = { .image_format = (uint32_t)window.format.format } });
 
         // Create quad: positions and UVs for a screen-space quad (e.g., bottom-left, size 200x50)
@@ -314,8 +316,7 @@ PipelineText::PipelineText(sdl_window_vulkan& window,
             vector<Vector<float, 2>>{
                 { 0, 0 }, { image.width(), 0 }, { image.width(), image.height() }, { 0, image.height() } },
             Pipeline::vulkan_vertex_flags); // Scale/position in shader
-        texCoordBuffer.assign(window.device,
-                              vector<Vector<float, 2>>{ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } },
+        texCoordBuffer.assign(window.device, vector<Vector<float, 2>>{ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } },
                               Pipeline::vulkan_vertex_flags);
         indexBuffer.assign(window.device, vector<unsigned int>{ 0, 1, 2, 0, 2, 3 }, Pipeline::vulkan_index_flags);
 
@@ -346,29 +347,27 @@ PipelineText::PipelineText(sdl_window_vulkan& window,
             textdata.assign(window.device, 256);
 
             image_buffer_map map(characters);
-            stbtt_BakeFontBitmap(reinterpret_cast<const uint8_t*>(ttf_buffer.data()),
-                                 0,
-                                 fontSize,
-                                 (unsigned char*)&map[{ 0, 0 }],
-                                 512,
-                                 512,
-                                 32,
-                                 96,
+            stbtt_BakeFontBitmap(reinterpret_cast<const uint8_t*>(ttf_buffer.data()), 0, fontSize,
+                                 (unsigned char*)&map[{ 0, 0 }], 512, 512, 32, 96,
                                  cdata); // Bake font atlas
         }
     }
-    write_text.assign(window.device, [this](gpu_uint N) {
-        gpu_for_group(0, N, [&](gpu_uint k) {
+    write_text.assign(window.device, [this](gpu_uint N)
+    {
+        gpu_for_group(0, N, [&](gpu_uint k)
+        {
             auto cd = textdata[k];
-            gpu_for_local(0, cd.dy + 1, [&](gpu_int y) {
-                gpu_for(0, cd.dx + 1, [&](gpu_int x) {
+            gpu_for_local(0, cd.dy + 1, [&](gpu_int y)
+            {
+                gpu_for(0, cd.dx + 1, [&](gpu_int x)
+                {
                     Vector<gpu_float, 2> rsrc = { x + cd.x0, y + cd.y0 };
                     Vector<gpu_float, 2> rdest = { x + cd.dest_offset[0], y + cd.dest_offset[1] };
                     Vector<gpu_uint, 2> rdest_u = rdest.cast<gpu_uint>();
                     rsrc += rdest - rdest_u.cast<gpu_float>();
                     gpu_float c = image_resource(characters).read(rsrc, filter_linear | address_none)[0];
-                    image_resource(image).write(
-                        rdest_u, bgColor.cast<gpu_float>() + c * (textColor - bgColor).cast<gpu_float>());
+                    image_resource(image).write(rdest_u, bgColor.cast<gpu_float>()
+                                                             + c * (textColor - bgColor).cast<gpu_float>());
                 });
             });
         });
